@@ -1,78 +1,79 @@
-# React + TypeScript + Vite
+# EA FC 26 — Classificador de Posição (Front-end)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web acessível em **React + TypeScript + Vite** para testar a API de classificação de macro-posição de jogadores do EA FC 26 (`FWD`, `MID`, `DEF`).
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Verificação automática de disponibilidade da API (`GET /health`) com botão de reconexão.
+- Formulário com sliders e campos numéricos sincronizados (0 a 99) para os 6 atributos: `PAC`, `SHO`, `PAS`, `DRI`, `DEF`, `PHY`.
+- Presets rápidos (**Atacante**, **Meia**, **Zagueiro**) e restauração ao padrão.
+- Histórico das últimas classificações com opção de reaplicar valores.
+- **Acessibilidade:** skip link, landmarks semânticos, labels e descrições via `aria-describedby`, anúncios com `aria-live` (`role="status"` e `role="alert"`), foco visível (`:focus-visible`) e suporte a `prefers-reduced-motion`.
 
-## React Compiler
+## Stack e Pré-requisitos
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **Node.js** `>= 18`
+- **npm**
+- **React**, **TypeScript**, **Vite**
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Estrutura do Projeto
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+mvp-qualidade-seguranca-web/
+├── src/
+│   ├── assets/
+│   │   └── ea-fc-logo.png         # Logo exibida no cabeçalho
+│   ├── types/
+│   │   └── classifier.ts          # Tipagem do contrato com a API FastAPI
+│   ├── App.tsx
+│   ├── App.css
+│   └── vite-env.d.ts
+├── .env.local                     # Variável VITE_API_URL (não versionar)
+├── vite.config.ts
+├── package.json
+└── README.md
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Configuração
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. Entre na pasta do front-end e instale as dependências:
+   ```powershell
+   cd mvp-qualidade-seguranca-web
+   npm install
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+2. Adicione a imagem da logo em:
+   ```text
+   src/assets/ea-fc-logo.png
+   ```
+   *(O arquivo é importado diretamente em `src/App.tsx` como `import eaFcLogo from "./assets/ea-fc-logo.png";`.)*
 
+3. Configure a URL do back-end criando o arquivo `.env.local` na raiz do projeto:
+   ```env
+   VITE_API_URL=http://127.0.0.1:8000
+   ```
+   *(Se não for definido, o app usa `http://127.0.0.1:8000` por padrão.)*
+
+## Executando em Desenvolvimento
+
+1. Garanta que o back-end FastAPI esteja rodando em `http://127.0.0.1:8000`.
+2. Suba o servidor Vite:
+   ```powershell
+   npm run dev
+   ```
+3. Abra `http://localhost:5173` no navegador.
+
+> **Porta alternativa:** se a `5173` estiver ocupada, o Vite pode subir na `5174`. Para fixar a porta, defina `server: { port: 5173, strictPort: true }` em `vite.config.ts` ou rode `npm run dev -- --port 3000`.
+
+## Build de Produção
+
+```powershell
+npm run build
+npm run preview
 ```
+
+## Problemas Comuns
+
+- **Badge "API indisponível":** confirme se o servidor `uvicorn` está rodando na porta `8000` e se `VITE_API_URL` no `.env.local` aponta para o endereço correto (reinicie o `npm run dev` após alterar o `.env.local`).
+- **Erro de CORS no DevTools:** verifique se a origem do Vite (`http://localhost:5173` ou `http://127.0.0.1:5173`) está liberada no `CORSMiddleware` do back-end.
+- **Erro de import da imagem no TypeScript:** confirme que `src/vite-env.d.ts` contém `/// <reference types="vite/client" />`.
